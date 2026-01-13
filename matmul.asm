@@ -16,13 +16,10 @@ _start:
 
 # for i in range(0,N):
 iloop:					
-	slli t0, s4, 2          # offset = i*4    
-	# add t0, s0, t0          # &A[i]
+	mul t0, s4, s3          # offset = i*N (because it jumps lines !)     
 	li s5, 0 # j = 0
-
 # for j in range(0,N):
 jloop:
-
 		li s7,0 # sum = 0
 		li s6, 0 # k = 0
 
@@ -51,7 +48,7 @@ kloop:
 			bne s3, s6, kloop
 
 		# C[i][j] = sum
-		add s10,s7,$zero
+		addi s10,s7,0
 
 		# C[k][j] => address = base(C) + (i * 4 + j) * 4
 		add t3,t0,s5   			#  i * 4 + j
@@ -59,12 +56,48 @@ kloop:
 		add t3,t3,s2 			# (i * 4 + j) * 4 + base(C)
 		sw s10, 0(t3) # C[k][j]
 
-
 		addi s5, s5, 1
 		bne s3, s5, jloop
 
 	addi s4, s4, 1
 	bne s3, s4, iloop
+
+
+# s2 = base address of C
+# s3 = N
+
+# li t1, 0          # i = 0
+# print_i:
+#     li t2, 0      # j = 0
+# 	# sll t3, t1, s3      # i*N
+# 	mul t3, t1, s3 
+#     print_j:
+#         add t4, t3, t2      # i*N + j
+#         slli t4, t4, 2      # *4
+#         add t0, s2, t4      # &C[i][j]
+
+# 		addi a0 x0 1        # print_int ecall
+#         # li a7, 1
+#         lw a1, 0(t0)
+#         ecall               # print int
+
+#         la a1, space
+#         # li a7, 4
+# 		addi a0 x0 4        # print_int ecall
+#         ecall               # print space
+
+#         addi t2, t2, 1
+#         blt t2, s3, print_j
+
+#     la a1, newline
+# 	addi a0 x0 4        # print_int ecall
+#     # li a7, 4
+#     ecall                   # new row
+
+#     addi t1, t1, 1
+#     blt t1, s3, print_i
+
+
 
 exit:
 	ebreak
@@ -74,6 +107,9 @@ exit:
 
 .org 0x400
 .data
+# space:   .string " "
+# newline: .string "\n"
+
 
 A:  .word	3, 8, 9, 0
 	.word	1, 7, 3, 2
