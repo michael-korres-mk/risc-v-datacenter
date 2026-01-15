@@ -4,7 +4,7 @@ import numpy as np
 
 file_path = "results.csv"
 
-v1 = pd.read_excel(file_path)
+v = pd.read_excel(file_path)
 # v2 = pd.read_excel(file_path, sheet_name='v.2')
 # v3 = pd.read_excel(file_path, sheet_name='v.3')
 # v4 = pd.read_excel(file_path, sheet_name='v.4')
@@ -25,63 +25,101 @@ riscvLabels = ['RISC-V-1','RISC-V-2','RISC-V-3','RISC-V-4']
 
 # MHz = 10 ^ 20 Hz = 10 ^ 20 cycles/sec
 frequency = {
-	'RISC-V-A': 200 * 10**20,
-	'RISC-V-B': 210 * 10**20,
-	'RISC-V-C': 245 * 10**20,
-	'RISC-V-D': 255 * 10**20
+	'RISC-V-1': 200 * 10**20,
+	'RISC-V-2': 210 * 10**20,
+	'RISC-V-3': 245 * 10**20,
+	'RISC-V-4': 255 * 10**20
 }
 
 # euro
 cost = {
-	'RISC-V-A': 100,
-	'RISC-V-B': 120,
-	'RISC-V-C': 140,
-	'RISC-V-C': 150
+	'RISC-V-1': 100,
+	'RISC-V-2': 120,
+	'RISC-V-3': 140,
+	'RISC-V-4': 150
 }
 
 # watt
 power = {
-	'RISC-V-A': 50,
-	'RISC-V-B': 55,
-	'RISC-V-C': 65,
-	'RISC-V-D': 70
+	'RISC-V-1': 50,
+	'RISC-V-2': 55,
+	'RISC-V-3': 65,
+	'RISC-V-4': 70
 }
 
 # Note: 1kwh = 1000 watt / 3600 sec
 kwhCost = 0.00011
 
-totalTimeOn = 365 * 24 * 3600
+totalTimeOn = 3 * 365 * 24 * 3600
 
 
 TCO = {}
-annualComputations = {}
+totalMoney = {}
 ratios = {}
 
+numOfProcessors = 100000
+executionsPerCPU = {}
+
 for riscv in riscvLabels:
-	energyPerCPUKwh = (power[riscv] * totalTimeOn)
-	annualEnergy = 100000 * energyPerCPUKwh
-	energyCost = 3 * annualEnergy * kwhCost * (3600 / 1000)
+     
+	energyPerCPU_J = power[riscv] * totalTimeOn
+	totalEnergy_J = numOfProcessors * energyPerCPU_J
+	energyCost = totalEnergy_J * kwhCost / 3_600_000
 
-	TCO[riscv] = (100000 * cost[riscv]) + energyCost
+	TCO[riscv] = (numOfProcessors * cost[riscv]) + energyCost
 
-	i = 0
-	annualComputations[riscv] = {}
-	ratios[riscv] = []
-	for v in [v1,v2,v3,v4]:
-		programCycles = int(v[v['Cycle Statistics'] == 'Total Cycles'][riscv].iloc[0])
-		executionsPerCPU = (frequency[riscv] * totalTimeOn) / programCycles
-		annualComputations[riscv]['v' + str(i)] = 10000 * executionsPerCPU
-		ratios[riscv].append(annualComputations[riscv]['v' + str(i)] / TCO[riscv])
-		i = i + 1
+revenue = {}
+cycles_per_run = {}
+cycles_for = {}
+executions = {}
+costs = {}
+
+costs['Aliquot'] = 1.30
+costs['MatMul_100'] = 1.20
+costs['MatMul_180'] = 1.80
+costs['Bubble_10k'] = 1.10
+costs['Bubble_12k5'] = 1.40
+
+percentiles = {}
+percentiles['Aliquot'] = 0.25
+percentiles['MatMul_100'] = 0.20
+percentiles['MatMul_180'] = 0.25
+percentiles['Bubble_10k'] = 0.10
+percentiles['Bubble_12k5'] = 0.20
+
+allExecutions = {}
+for riscv in riscvLabels:
+	# i = 0
+	# ratios[riscv] = []
+	# for v in [v1,v2,v3,v4]:
+	
+	# programCycles = int(v[v['Cycle Statistics'] == 'Total Cycles'][riscv].iloc[0])
+	
+	allCycles = numOfProcessors * frequency[riscv] * totalTimeOn
+
+	revenue[riscv] = 0
+	allExecutions[riscv] = 0
+	for prog in ['Aliquot', 'MatMul_100', 'MatMul_180', 'Bubble_10k', 'Bubble_12k5']:
+		cycles_for[prog] = percentiles[prog] * allCycles
+		cycles_per_run[prog] = int(v[v['Program'] == prog][riscv].iloc[0])
+		executions[prog] = cycles_for[prog] / cycles_per_run[prog]
+		revenue[riscv] += executions[prog] * costs[prog]
+	
+	# executionsPerCPU['aliquot'] = (frequency[riscv] * totalTimeOn) / programCycles
+     
+	# totalMoney[riscv] = 10000 * executionsPerCPU
+
+	ratios[riscv].append(allExecutions[riscv]['v' + str(i)] / TCO[riscv])
+	# i = i + 1
 
 # Prepare data
 riscv_labels = list(TCO.keys())
-v_labels = ['v0', 'v1', 'v2', 'v3']
+# v_labels = ['v0', 'v1', 'v2', 'v3']
 
 # Extract annual computation values for plotting
-annual_computation_values = {
-    v: [annualComputations[riscv][v] for riscv in riscv_labels] for v in v_labels
-}
+# annual_computation_values = {
+#     v: [allExecutions[riscv][v] for riscv in riscv_labels] for v in v_labels
+# }
 
 # Plot 1: TCO Bar Plot
 plt.figure(figsize=(10, 5))
@@ -98,8 +136,8 @@ plt.close()
 plt.figure(figsize=(12, 6))
 
 # Plot each version's annual computation values
-for v, values in annual_computation_values.items():
-    plt.plot(riscv_labels, values, marker='o', label=f'Annual Computations {v}')
+for riscv in riscv_labels:
+    plt.plot(riscv_labels, revenue[riscv], marker='o', label=f'Annual Computations')
 
 plt.title('Annual Computations for each RISC-V Type and Version')
 plt.xlabel('RISC-V Type')
