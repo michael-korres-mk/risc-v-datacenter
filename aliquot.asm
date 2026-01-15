@@ -16,7 +16,7 @@
 _start:
 
 li s0, 12              # a = 12
-li s1, 50              # maxloops = 12
+li s1, 50              # maxloops
 la s5, mem             
 la s6, mem             
 
@@ -25,41 +25,49 @@ loop:
     li s2,1 # sum = 1 , γτ όλα διαιρούνται με 1
     li s3,2 # d = 2 , ο πρώτος διαιρέτης
 
-next_div:
-        rem t0, s0, s3      # t0 = a % d
-        bne t0, 0, not_div
-        add s2, s2, s3
+div_loop:
         mul t6, s3, s3
-        ble t6,s0,next_div
+        bgt t6, s0, end_div
+        rem t0, s0, s3      # t0 = a % d
+        bne t0, zero, next_d
+        add s2, s2, s3
+        div t1, s0, s3     # t1 = a / d
+        beq t1, s3, next_d # skip if same (perfect square)
+        add s2, s2, t1
 
-not_div:
-        addi s3, s3, 1
+next_d:
+            addi s3, s3, 1
+            j div_loop
+end_div:
         sw s2, 0(s6)
         addi s6,s6,4
         mv s0, s2
 
     addi s1,s1,-1
-	bne s1,$zero , loop
+	bne s1,zero , loop
 
+li t0, 0              # i = 0
+li s1, 50             # elements to print
+la s5, mem         # base pointer (DO NOT CHANGE IT)
 
-mv t0, s5        # t0 = &A[0]
-li t1, 0
+print:
+    beq t0, s1, end_print
 
-print_loop:
-    slli t4, t1, 2
-    add  t0, s0, t4
+    slli t1, t0, 2    # offset = i*4
+    add t2, s5, t1    # t2 = &mem[i]
+    lw a1, 0(t2)      # a1 = mem[i]
 
-    addi a0, x0, 1
-    lw   a1, 0(t0)
+    li a0, 1          # print_int
     ecall
 
-    la   a1, space
-    addi a0, x0, 4
+    la a1, newline
+    li a0, 4          # print_string
     ecall
 
-    addi t1, t1, 1
-    blt  t1, s3, print_loop
+    addi t0, t0, 1
+    j print
 
+end_print:
 
 # newline after array
 la   a1, newline
@@ -76,8 +84,4 @@ exit:
 space:   .string " "
 newline: .string "\n"
 
-mem: .word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-           0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-           0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-           0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-           0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+mem: .word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0
