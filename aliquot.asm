@@ -22,57 +22,62 @@ la s6, mem
 
 loop:
 
-    li s2,1 # sum = 1 , γτ όλα διαιρούνται με 1
     li s3,2 # d = 2 , ο πρώτος διαιρέτης
+    li s2,1 # sum = 1 , γτ όλα διαιρούνται με 1
+    mul t6, s3, s3
+    addi s1,s1,-1
+    rem t0, s0, s3      # t0 = a % d
 
-div_loop:
-        mul t6, s3, s3
+div_loop:   
         bgt t6, s0, end_div
-        rem t0, s0, s3      # t0 = a % d
         bne t0, zero, next_d
-        add s2, s2, s3
+        
         div t1, s0, s3     # t1 = a / d
+        add s2, s2, s3
+
         beq t1, s3, next_d # skip if same (perfect square)
         add s2, s2, t1
-
 next_d:
-            addi s3, s3, 1
-            j div_loop
+        addi s3, s3, 1
+        mul t6, s3, s3
+        rem t0, s0, s3      # t0 = a % d
+
+        j div_loop
 end_div:
         sw s2, 0(s6)
         addi s6,s6,4
         mv s0, s2
 
-    addi s1,s1,-1
 	bne s1,zero , loop
 
-li t0, 0              # i = 0
-li s1, 50             # elements to print
-la s5, mem         # base pointer (DO NOT CHANGE IT)
+# li t0, 0              # i = 0
+# li s1, 50             # elements to print
+# la s5, mem         # base pointer (DO NOT CHANGE IT)
 
-print:
-    beq t0, s1, end_print
+# print:
+#     beq t0, s1, end_print
 
-    slli t1, t0, 2    # offset = i*4
-    add t2, s5, t1    # t2 = &mem[i]
-    lw a1, 0(t2)      # a1 = mem[i]
+#     slli t1, t0, 2    # offset = i*4
+#     add t2, s5, t1    # t2 = &mem[i]
+#     lw a1, 0(t2)      # a1 = mem[i]
 
-    li a0, 1          # print_int
-    ecall
+#     li a0, 1          # print_int
+#     ecall
 
-    la a1, newline
-    li a0, 4          # print_string
-    ecall
+#     la a1, newline
+#     li a0, 4          # print_string
+#     ecall
 
-    addi t0, t0, 1
-    j print
+#     addi t0, t0, 1
+#     j print
 
-end_print:
+# # newline after array
+# la   a1, newline
+# addi a0, x0, 4
+# ecall
 
-# newline after array
-la   a1, newline
-addi a0, x0, 4
-ecall
+# end_print:
+
 
 
 exit:
@@ -81,7 +86,7 @@ exit:
 
 # .org 0x400
 .data
-space:   .string " "
-newline: .string "\n"
+# space:   .string " "
+# newline: .string "\n"
 
 mem: .word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0
