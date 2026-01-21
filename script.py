@@ -4,14 +4,14 @@ import numpy as np
 
 file_path = "results.csv"
 
-excel_cycles = pd.read_excel(file_path)
+# excel_cycles = pd.read_excel(file_path)
 
 # RISC-V-1 - Data hazard Detection, Stall-on-branch
 # RISC-V-2 - Data hazard Detection, Branch Predictor: Always not taken without BTB (#bits=0)
 # RISC-V-3 - Data hazard Detection, Branch Predictor: 1 prediction-bit, BTB & BHT of 2 bits, BHR of 2 bit, forwarding
 # RISC-V-4 - Data hazard Detection, Branch Predictor: 2 prediction-bit, BTB & BHT of 3 bits, BHR of 2 bit, forwarding
 
-riscvLabels = ['RISC-V-1','RISC-V-2','RISC-V-3','RISC-V-4']
+riscvLabels = ['RISC-V-1','RISC-V-2','RISC-V-3','RISC-V-4'] # ,'RISC-V-4'
 
 # MHz = 10 ^ 20 Hz = 10 ^ 20 cycles/sec
 frequency = {
@@ -55,6 +55,7 @@ for riscv in riscvLabels:
 	energyCost = totalEnergy_J * kwhCost / 3_600_000
 
 	TCO[riscv] = (numOfProcessors * cost[riscv]) + energyCost
+	print(riscv, TCO[riscv])
 
 revenue = {}
 cycles_per_run = {}

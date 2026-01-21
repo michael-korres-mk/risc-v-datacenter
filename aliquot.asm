@@ -13,9 +13,20 @@
 
 # Γίνεται η υπόθεση ότι το s0 (a) θα πάρει τιμές από 2 εώς 99999
 
+# Uarch1
+# cycles = 41283 + 
+
+# Uarch2
+# cycles = 41283
+
+# Uarch2
+# cycles = 35185
+
+# Uarch4
+
 _start:
 
-li s0, 12              # a = 12
+li s0, 88888              # a = 12
 li s1, 50              # maxloops
 la s5, mem             
 la s6, mem             
