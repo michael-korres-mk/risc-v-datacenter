@@ -3,19 +3,6 @@
 .globl _start
 
 
-# Uarch1
-# cycles = 197180
-# estimation = cycles * 4^3 => estimation = 197180 * 4^3 = 12619520
-
-# Uarch2
-# cycles = 197180
-# estimation = cycles * 4^3 => estimation = 197180 * 4^3 = 12619520
-
-
-# Uarch3
-# cycles = 138878
-# estimation = cycles * 4^3 => estimation = 138878 * 4^3 = 8888192
-
 
 _start:
 

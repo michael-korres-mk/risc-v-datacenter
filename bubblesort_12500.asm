@@ -11,10 +11,6 @@
 # s3 = N
 # s4 = N in bytes
 
-# Uarch1
-# cycles = 531132
-# estimation = cycles * 50^2 => estimation = 531132 * 50^2 = 1327830000
-
 
 _start:
 
