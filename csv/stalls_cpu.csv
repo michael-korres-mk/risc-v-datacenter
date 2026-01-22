@@ -1,0 +1,6 @@
+Program,RISC-V-1,RISC-V-2,RISC-V-3,RISC-V-4
+Aliquot, 6091 , 6091 , 0, 0
+MatMul_100, 18864 , 18864 , 0, 0
+MatMul_180, 101444 , 101444 , 0, 0
+Bubble_10k, 30357 , 30357 , 0, 0
+Bubble_12k5, 47359 , 47359 , 0, 0
